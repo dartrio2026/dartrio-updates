@@ -356,7 +356,6 @@
       </div>
       <div class="info">
         <span>Mac mit Apple-Chip (M1 oder neuer, macOS 12.3+) · Windows 10/11 (64 bit)</span>
-        <a href="https://github.com/dartrio2026/dartrio-updates/releases">Alle Versionen</a>
       </div>
     </div>
   </section>
@@ -445,7 +444,7 @@
   f.addEventListener("click", function (e) { if (e.target === f) zu(); });
   document.addEventListener("keydown", function (e) { if (e.key === "Escape") zu(); });
 
-  // Download: neueste Version direkt von GitHub
+  // Download: neueste Version (dartrio.de, Ersatz: GitHub)
   var REPO = "dartrio2026/dartrio-updates";
   var ua = navigator.platform || navigator.userAgent;
   var mac = /Mac/i.test(ua), win = /Win/i.test(ua);
@@ -463,17 +462,31 @@
     m.textContent = "Version " + v + " · " + mb(asset.size) + (d ? " · " + d : "");
     k.querySelector("[data-link]").href = asset.browser_download_url;
   }
-  fetch("https://api.github.com/repos/" + REPO + "/releases/latest", { headers: { Accept: "application/vnd.github+json" } })
+  function anzeigen(v, d, mac, win) {
+    setzen("dl-mac", mac, v, d);
+    setzen("dl-win", win, v, d);
+    document.getElementById("dl-titel").textContent = "DARTRIO " + v;
+    document.getElementById("dl-unter").textContent = "Veröffentlicht am " + d + " · für Mac und Windows.";
+  }
+  function vonGithub() {
+    return fetch("https://api.github.com/repos/" + REPO + "/releases/latest", { headers: { Accept: "application/vnd.github+json" } })
+      .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+      .then(function (rel) {
+        var a = rel.assets || [];
+        anzeigen(String(rel.tag_name || "").replace(/^v/i, ""), datum(rel.published_at),
+          a.filter(function (x) { return /\.dmg$/i.test(x.name); })[0], a.filter(function (x) { return /setup.*\.exe$/i.test(x.name); })[0]);
+      });
+  }
+  // 1. Wahl: dartrio.de/download/version.json (dort liegt immer nur die neueste Version), sonst GitHub
+  fetch("download/version.json", { cache: "no-store" })
     .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
-    .then(function (rel) {
-      var v = String(rel.tag_name || "").replace(/^v/i, ""), d = datum(rel.published_at), a = rel.assets || [];
-      setzen("dl-mac", a.filter(function (x) { return /\.dmg$/i.test(x.name); })[0], v, d);
-      setzen("dl-win", a.filter(function (x) { return /setup.*\.exe$/i.test(x.name); })[0], v, d);
-      document.getElementById("dl-titel").textContent = "DARTRIO " + v;
-      document.getElementById("dl-unter").textContent = "Veröffentlicht am " + d + " · für Mac und Windows.";
+    .then(function (j) {
+      var f = function (x) { return x ? { size: x.groesse, browser_download_url: "download/" + encodeURIComponent(x.datei) } : null; };
+      anzeigen(j.version, datum(j.datum), f(j.mac), f(j.win));
     })
+    .catch(vonGithub)
     .catch(function () {
-      [].forEach.call(document.querySelectorAll("[data-meta]"), function (m) { m.classList.remove("lade"); m.textContent = "Neueste Version auf GitHub"; });
+      [].forEach.call(document.querySelectorAll("[data-meta]"), function (m) { m.classList.remove("lade"); m.textContent = "Neueste Version"; });
     });
 })();
 </script>
