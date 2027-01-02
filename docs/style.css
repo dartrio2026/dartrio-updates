@@ -207,3 +207,18 @@ footer { background: rgba(5,5,5,0.9); }
   .bereich { padding: 44px 0; }
   .paket .preis { font-size: 44px; }
 }
+
+/* Store-Knöpfe wie die offiziellen Badges (untereinander, schwarz, grauer Rand) */
+.stores { display: flex; flex-direction: column; align-items: center; gap: 16px; margin: 6px 0 4px; }
+.store { display: inline-flex; align-items: center; justify-content: center; gap: 12px; width: 250px; height: 76px; padding: 0 22px;
+         border-radius: 14px; background: #000; color: #fff; text-decoration: none; border: 2px solid #a6a6a6;
+         transition: transform .15s, border-color .15s; text-align: left; }
+.store:hover { transform: translateY(-2px); border-color: #fff; }
+.store svg { width: 40px; height: 40px; flex: none; }
+.store span { display: flex; flex-direction: column; line-height: 1; }
+.store small { font-size: 15px; font-weight: 500; letter-spacing: .01em; margin-bottom: 3px; }
+.store b { font-size: 30px; font-weight: 600; letter-spacing: -.02em; white-space: nowrap; }
+.stores-unten { flex-direction: row; justify-content: center; flex-wrap: wrap; margin-top: 28px; }
+.held-logo { width: 170px; height: 170px; }
+.nebenlink { font-size: 19px; }
+@media (max-width: 600px) { .held-logo { width: 130px; height: 130px; } .store { width: 240px; height: 72px; } }
