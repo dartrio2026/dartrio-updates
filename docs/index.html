@@ -4,235 +4,149 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>DARTRIO – Das neue Dart-Zählprogramm mit Kamera-Autoscoring</title>
-<meta name="description" content="DARTRIO zählt deine Steeldarts automatisch – mit 5 Kameras, Heatmap und Statistik. Software 24,99 €, Komplettset mit Kameras 299 €.">
+<meta name="description" content="DARTRIO zählt deine Steeldarts automatisch – mit 5 Kameras, Heatmap, Statistik, Training, Karriere, Online-Turnieren und echtem Caller. Für Mac und Windows.">
 <link rel="icon" type="image/png" href="bilder/logo.png">
 <meta property="og:title" content="DARTRIO – Du wirfst. DARTRIO zählt.">
 <meta property="og:description" content="Das neue Dart-Zählprogramm mit Kamera-Autoscoring für Mac und Windows.">
-<meta property="og:image" content="bilder/spiel-dunkel.jpg">
+<meta property="og:image" content="bilder/app-spiel.jpg">
 <link rel="stylesheet" href="style.css">
-<style>
-  /* Start */
-  .held { padding: 88px 0 40px; text-align: center; position: relative; overflow: hidden; }
-  .held::before { content: ""; position: absolute; inset: -40% -20% auto; height: 120%;
-                  background: radial-gradient(closest-side, rgba(169,188,192,0.16), transparent 70%); pointer-events: none; }
-  .zeile { border: 1px solid var(--lineS); border-radius: 999px; padding: 6px 14px; }
-  .held h1 { font-size: clamp(44px, 7vw, 86px); line-height: 1.02; margin: 22px 0 18px; }
-  .held p.unter { font-size: clamp(18px, 2.1vw, 22px); color: var(--mut); max-width: 660px; margin: 0 auto 34px; }
-  .aktionen { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
-  .preiszeile { margin-top: 16px; font-size: 14px; color: var(--mut); }
-  .buehne { margin: 64px auto 0; max-width: 1080px; border-radius: 18px; overflow: hidden; border: 1px solid var(--lineS);
-            box-shadow: 0 40px 120px rgba(0,0,0,.55), 0 0 0 8px rgba(255,255,255,0.02); }
-
-  /* Funktionen */
-  .raster { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
-  .karte { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 28px; }
-  .karte .sym { width: 44px; height: 44px; border-radius: 12px; background: var(--hiSoft); display: grid; place-items: center;
-                color: var(--hi); margin-bottom: 18px; }
-  .karte .sym svg { width: 22px; height: 22px; }
-  .karte h3 { margin: 0 0 8px; font-size: 19px; }
-  .karte p { margin: 0; color: var(--mut); font-size: 15.5px; }
-
-  /* Einblicke */
-  .einblick-gross { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: center; margin-bottom: 40px; }
-  .einblick-gross h3 { font-size: 28px; margin: 0 0 10px; letter-spacing: -.01em; }
-  .einblick-gross p { color: var(--mut); margin: 0 0 14px; }
-  .bild { border-radius: var(--r); overflow: hidden; border: 1px solid var(--line); background: var(--surface); margin: 0; }
-  .bild figcaption { padding: 16px 20px; color: var(--mut); font-size: 15px; border-top: 1px solid var(--line); }
-  .bild figcaption b { color: var(--fg); font-weight: 600; }
-  .zwei { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; align-items: start; }
-  .haken { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
-  .haken li { padding-left: 28px; position: relative; color: var(--mut); }
-  .haken li::before { content: ""; position: absolute; left: 2px; top: .45em; width: 12px; height: 7px; border-left: 2px solid var(--hi);
-                      border-bottom: 2px solid var(--hi); transform: rotate(-45deg); }
-  .haken li b { color: var(--fg); font-weight: 600; }
-
-  /* Kameraset */
-  .kameraset { background: linear-gradient(180deg, #0c1014, #10151b 30%, #0c1014); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
-  .galerie { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-bottom: 48px; }
-  .galerie img { border-radius: var(--r); border: 1px solid var(--line); aspect-ratio: 3 / 4; object-fit: cover; width: 100%; }
-  .set-info { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: start; }
-  .set-info h3 { font-size: 24px; margin: 0 0 14px; }
-
-  /* Ablauf */
-  .schritte { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; counter-reset: s; }
-  .schritt { padding: 28px; border-radius: var(--r); border: 1px solid var(--line); background: var(--panel); }
-  .schritt::before { counter-increment: s; content: counter(s); display: grid; place-items: center; width: 36px; height: 36px;
-                     border-radius: 50%; border: 1px solid var(--lineS); font-weight: 700; margin-bottom: 16px; color: var(--hi); }
-  .schritt h3 { margin: 0 0 6px; font-size: 18px; }
-  .schritt p { margin: 0; color: var(--mut); font-size: 15.5px; }
-
-  /* Preise */
-  .preise { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; max-width: 960px; margin: 0 auto; align-items: stretch; }
-  .paket { background: var(--surface); border: 1px solid var(--lineS); border-radius: 26px; padding: 34px; display: flex; flex-direction: column; gap: 18px; position: relative; }
-  .paket.top { border-color: var(--hi); box-shadow: 0 0 0 1px var(--hi) inset, 0 30px 90px rgba(169,188,192,0.10); }
-  .paket .band { position: absolute; top: -13px; left: 34px; background: var(--hi); color: #0c1014; font-size: 12px; font-weight: 800;
-                 letter-spacing: .08em; text-transform: uppercase; padding: 5px 12px; border-radius: 999px; }
-  .paket h3 { margin: 0; font-size: 22px; }
-  .paket .preis { font-family: "Saira", system-ui, sans-serif; font-style: italic; font-weight: 800; font-size: 56px; line-height: 1; white-space: nowrap; }
-  .paket .preis small { font-family: -apple-system, system-ui, sans-serif; font-style: normal; font-weight: 500; font-size: 15px; color: var(--mut); margin-left: 6px; }
-  .paket .knopf { margin-top: auto; }
-  .paket .klein { font-size: 13px; color: var(--mut); margin: -6px 0 0; }
-
-  /* Download */
-  .download { background: linear-gradient(180deg, var(--surface), var(--bg)); border-top: 1px solid var(--line); }
-  .dl-raster { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; max-width: 920px; margin: 0 auto; }
-  .dl { background: var(--surface); border: 1px solid var(--lineS); border-radius: var(--r); padding: 30px; display: flex; flex-direction: column; gap: 14px; }
-  .dl.empfohlen { border-color: var(--hi); box-shadow: 0 0 0 1px var(--hi) inset; }
-  .dl-kopf { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-  .dl h3 { margin: 0; font-size: 22px; display: flex; align-items: center; gap: 10px; }
-  .dl h3 svg { width: 24px; height: 24px; }
-  .marke-klein { font-size: 12px; color: var(--bg); background: var(--hi); border-radius: 999px; padding: 3px 10px; font-weight: 700; }
-  .dl .meta { color: var(--mut); font-size: 14.5px; }
-  .dl .anl { color: var(--mut); font-size: 14.5px; margin: 0; padding-left: 18px; }
-  .dl .anl li { margin: 4px 0; }
-  .dl .knopf { margin-top: auto; }
-  .info { max-width: 920px; margin: 22px auto 0; display: flex; gap: 10px 26px; flex-wrap: wrap; justify-content: center; color: var(--mut); font-size: 14.5px; }
-  .info a { color: var(--hi); }
-  .lade { opacity: .55; }
-
-  /* Fragen */
-  .fragen { max-width: 820px; margin: 0 auto; display: grid; gap: 12px; }
-  details { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 18px 22px; }
-  summary { cursor: pointer; font-weight: 600; list-style: none; display: flex; justify-content: space-between; gap: 16px; }
-  summary::after { content: "+"; color: var(--hi); font-size: 22px; line-height: 1; }
-  details[open] summary::after { content: "–"; }
-  details p { color: var(--mut); margin: 12px 0 0; }
-
-  @media (max-width: 900px) {
-    .raster, .schritte { grid-template-columns: 1fr 1fr; }
-    .einblick-gross, .zwei, .set-info, .preise, .dl-raster { grid-template-columns: 1fr; }
-    .galerie { grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
-  }
-  @media (max-width: 600px) {
-    .raster, .schritte { grid-template-columns: 1fr; }
-    .held { padding-top: 56px; }
-    .galerie { grid-template-columns: 1fr; }
-    .paket { padding: 26px; }
-    .paket .preis { font-size: 44px; }
-  }
-</style>
 </head>
 <body>
 
-<div class="vorschau"><b>Vorschau</b> – Preise und Shop sind noch nicht aktiv. Diese Seite zeigt, wie DARTRIO später aussehen wird.</div>
+<div class="vorschau"><b>Vorschau</b> – Preise und Shop sind noch nicht aktiv.</div>
 
 <header>
   <div class="wrap">
     <a class="marke" href="index.html"><img src="bilder/logo.png" alt=""><span>DARTRIO</span></a>
     <nav>
-      <a href="#funktionen">Funktionen</a>
-      <a href="#einblicke">Einblicke</a>
+      <a href="#bereiche">Bereiche</a>
+      <a href="#turniermodus">Turniermodus</a>
       <a href="#kameraset">Kameraset</a>
       <a href="#preise">Preise</a>
-      <a href="#download">Download</a>
-      <a class="knopf klein haupt" href="#preise">Jetzt kaufen</a>
+      <a class="knopf klein haupt" href="#download">Jetzt spielen</a>
     </nav>
   </div>
 </header>
 
 <main>
   <div class="held">
-    <div class="wrap">
-      <span class="zeile">Neu · Steeldart-Autoscoring</span>
+    <div class="held-bild" aria-hidden="true"></div>
+    <div class="wrap held-inhalt">
+      <img class="held-logo" src="bilder/logo.png" alt="DARTRIO">
       <h1>Du wirfst.<br>DARTRIO zählt.</h1>
-      <p class="unter">Das neue Dart-Zählprogramm: Fünf Kameras rund um dein Board erkennen jeden Dart und tragen die Punkte
-        automatisch ein. Mit Heatmap, Statistik und Bull-Off – für Mac und Windows.</p>
-      <div class="aktionen">
-        <a class="knopf haupt" href="#preise">Komplettset · 299 €</a>
-        <a class="knopf" href="#preise">Nur Software · 24,99 €</a>
-      </div>
-      <div class="preiszeile">Läuft komplett offline · Updates inklusive</div>
-      <div class="buehne"><img src="bilder/spiel-dunkel.jpg" alt="DARTRIO im Spiel: 501, Scheibe in der Mitte, Spieler links und rechts" width="1600" height="1000"></div>
+      <p class="unter">Das Dart-Zählprogramm mit Kamera-Autoscoring: Spielen, Trainieren, Karriere und Online-Turniere –
+        mit Heatmap, Statistik und echtem Caller. Für Mac und Windows.</p>
+      <div class="badges"><a class="badge" href="#download"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M16.4 12.6c0-2.4 2-3.6 2.1-3.7-1.1-1.7-2.9-1.9-3.5-1.9-1.5-.2-2.9.9-3.7.9-.8 0-1.9-.9-3.2-.8-1.6 0-3.2 1-4 2.5-1.7 3-.4 7.4 1.2 9.8.8 1.2 1.8 2.5 3 2.4 1.2 0 1.7-.8 3.1-.8 1.5 0 1.9.8 3.2.8 1.3 0 2.1-1.2 2.9-2.4.9-1.4 1.3-2.7 1.3-2.8 0 0-2.4-1-2.4-4zM14.1 5.5c.7-.8 1.1-1.9 1-3-1 0-2.1.7-2.8 1.5-.6.7-1.2 1.8-1 2.9 1 .1 2.1-.6 2.8-1.4z"/></svg><span><small>Download für</small><b>macOS</b></span></a><a class="badge" href="#download"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 5.5 10 4.5v7H3zM11 4.3 21 3v8.5H11zM3 12.5h7v7l-7-1zM11 12.5h10V21l-10-1.4z"/></svg><span><small>Download für</small><b>Windows</b></span></a><a class="badge bald" href="#download"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M16.4 12.6c0-2.4 2-3.6 2.1-3.7-1.1-1.7-2.9-1.9-3.5-1.9-1.5-.2-2.9.9-3.7.9-.8 0-1.9-.9-3.2-.8-1.6 0-3.2 1-4 2.5-1.7 3-.4 7.4 1.2 9.8.8 1.2 1.8 2.5 3 2.4 1.2 0 1.7-.8 3.1-.8 1.5 0 1.9.8 3.2.8 1.3 0 2.1-1.2 2.9-2.4.9-1.4 1.3-2.7 1.3-2.8 0 0-2.4-1-2.4-4zM14.1 5.5c.7-.8 1.1-1.9 1-3-1 0-2.1.7-2.8 1.5-.6.7-1.2 1.8-1 2.9 1 .1 2.1-.6 2.8-1.4z"/></svg><span><small>Demnächst im</small><b>App Store</b></span></a><a class="badge bald" href="#download"><svg viewBox="0 0 24 24"><path d="M3.6 2.3 13.3 12l-9.7 9.7c-.4-.2-.6-.6-.6-1.1V3.4c0-.5.2-.9.6-1.1z" fill="#2fa8f5"/><path d="m16.6 8.7-3.3 3.3-9.7-9.7c.3-.2.8-.2 1.2 0z" fill="#34c76f"/><path d="M16.6 15.3 4.8 21.7c-.4.2-.9.2-1.2 0l9.7-9.7z" fill="#f0473c"/><path d="m20.4 10.8-3.8-2.1-3.3 3.3 3.3 3.3 3.8-2.1c.9-.5.9-1.9 0-2.4z" fill="#fbbc04"/></svg><span><small>Demnächst bei</small><b>Google Play</b></span></a></div>
+      <a class="nebenlink" href="#preise">Komplettset mit Kameras ansehen →</a>
     </div>
+    <div class="wrap"><div class="buehne"><img src="bilder/app-spiel.jpg" alt="DARTRIO im Spiel: 301, Scheibe in der Mitte, Spieler links und rechts" width="2000" height="1250"></div></div>
   </div>
 
-  <section id="funktionen">
+  <section id="bereiche" class="kacheln-sektion">
     <div class="wrap">
       <div class="titel">
-        <small>Was DARTRIO kann</small>
-        <h2>Konzentrier dich aufs Werfen.</h2>
-        <p>Alles andere übernimmt die App – vom Bull-Off bis zum Checkout.</p>
+        <small>Was du mit DARTRIO machen kannst</small>
+        <h2>Eine App für dein ganzes Dartspiel.</h2>
       </div>
-      <div class="raster">
-        <div class="karte">
-          <div class="sym"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg></div>
-          <h3>Automatisches Scoring</h3>
-          <p>Fünf Kameras sehen jeden Dart aus einem anderen Winkel. DARTRIO berechnet daraus, wo er steckt, und zählt sofort.</p>
-        </div>
-        <div class="karte">
-          <div class="sym"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2"/></svg></div>
-          <h3>Heatmap deiner Würfe</h3>
-          <p>Sieh auf einen Blick, wo deine Darts landen – und wo du noch Punkte liegen lässt.</p>
-        </div>
-        <div class="karte">
-          <div class="sym"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5"/><path d="M4 19h16"/><path d="m8 15 4-4 3 3 5-6"/></svg></div>
-          <h3>Statistik &amp; letzte Partien</h3>
-          <p>3-Dart-Average, First 9, Checkout-Quote und höchstes Finish. Deine letzten Partien bleiben gespeichert.</p>
-        </div>
-        <div class="karte">
-          <div class="sym"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg></div>
-          <h3>Lieber ehrlich als falsch</h3>
-          <p>Ist ein Dart nicht eindeutig – etwa direkt am Draht – zeigt DARTRIO ein „?“ statt falscher Punkte. Ein Tipp genügt.</p>
-        </div>
-        <div class="karte">
-          <div class="sym"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4.5v15l13-7.5z"/></svg></div>
-          <h3>Schnellstart</h3>
-          <p>Dein zuletzt gespieltes Spiel ist mit einem Klick wieder da – Modus, Regeln, Legs, Gegner.</p>
-        </div>
-        <div class="karte">
-          <div class="sym"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg></div>
-          <h3>Offline &amp; mit Updates</h3>
-          <p>Kein Konto, keine Cloud. Neue Versionen meldet DARTRIO selbst – ein Klick, und alles ist aktuell.</p>
-        </div>
-        <div class="karte">
-          <div class="sym"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></div>
-          <h3>X01, Cricket &amp; mehr</h3>
-          <p>301, 501 oder dein eigener Startscore, Cricket mit und ohne Punkte, gegen Freunde oder den Bot – mit Legs, Sets und Statistik nach jedem Match.</p>
-        </div>
-        <div class="karte">
-          <div class="sym"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v4M12 18v4M4.9 4.9l2.8 2.8M16.3 16.3l2.8 2.8M2 12h4M18 12h4M4.9 19.1l2.8-2.8M16.3 7.7l2.8-2.8"/></svg></div>
-          <h3>Kamera-Automatik</h3>
-          <p>DARTRIO misst beim Start, was deine Kameras und dein Rechner sicher schaffen, und stellt alles selbst ein. Kein Ruckeln, keine Einstellungen.</p>
-        </div>
-        <div class="karte">
-          <div class="sym"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 3v3M20 15l-2.6-1.5M4 15l2.6-1.5"/></svg></div>
-          <h3>3, 4 oder 5 Kameras</h3>
-          <p>Optimal mit dem DARTRIO-Ring mit fünf Kameras – vorhandene Aufbauten mit drei oder vier Kameras funktionieren ebenso.</p>
-        </div>
+      <div class="kacheln">
+        <a class="kachel" href="#home" style="--f: oklch(0.68 0.14 30)"><b>Home</b><span>Schnellstart, Form, Heatmap</span></a>
+        <a class="kachel" href="#spielmodi" style="--f: oklch(0.68 0.14 220)"><b>Offline</b><span>X01, Eigener Score, Cricket</span></a>
+        <a class="kachel" href="#im-spiel" style="--f: oklch(0.68 0.14 152)"><b>Im Spiel</b><span>Autoscoring mit Kameras</span></a>
+        <a class="kachel" href="#training" style="--f: oklch(0.72 0.145 72)"><b>Training</b><span>ATC, Shanghai, Doubles …</span></a>
+        <a class="kachel" href="#turniermodus" style="--f: oklch(0.78 0.13 85)"><b>Turniermodus</b><span>Online-Meisterschaft</span></a>
+        <a class="kachel" href="#karriere" style="--f: oklch(0.68 0.14 302)"><b>Karriere</b><span>Bis zur Weltmeisterschaft</span></a>
+        <a class="kachel" href="#statistik" style="--f: oklch(0.68 0.14 248)"><b>Statistik</b><span>Averages, Checkouts, 180er</span></a>
+        <a class="kachel" href="#caller" style="--f: oklch(0.68 0.14 30)"><b>Caller</b><span>Deutsch und Englisch</span></a>
       </div>
     </div>
   </section>
 
-  <section id="einblicke" style="padding-top: 0">
-    <div class="wrap">
-      <div class="titel">
-        <small>Einblicke</small>
-        <h2>Klar, ruhig, auf den Punkt.</h2>
-        <p>Große Zahlen, die man vom Oche aus lesen kann – in Hell und Dunkel.</p>
+  <section class="bereich" id="home" style="--f: oklch(0.68 0.14 30)">
+    <div class="wrap bereich-raster">
+      <div class="bereich-text">
+        <small class="marker">Home</small>
+        <h2>Alles auf einen Blick.</h2>
+        <p>Die Startseite zeigt dein zuletzt gespieltes Spiel zum direkten Weiterspielen, deine Form der letzten 50 Matches, die Heatmap deiner Treffer und den Status von Board und Kameras.</p>
+        <ul class="haken"><li><b>Schnellstart</b> – letztes Spiel mit einem Klick</li><li><b>Deine Form</b> – 3-Dart-Average, First 9, Checkout-Quote, höchstes Finish</li><li><b>Heatmap</b> – wo deine Darts wirklich landen</li><li><b>Letzte Partien</b> mit Ergebnis und Average</li></ul>
       </div>
-      <div class="einblick-gross">
-        <figure class="bild"><img src="bilder/home-dunkel.jpg" alt="DARTRIO Startseite: Schnellstart, Statistik und Heatmap" loading="lazy" width="1400" height="1263"></figure>
-        <div>
-          <h3>Deine Form auf einen Blick</h3>
-          <p>Gleich auf der Startseite: das zuletzt gespielte Spiel zum Weiterspielen, deine wichtigsten Werte und die Heatmap aller Treffer.</p>
-          <ul class="haken">
-            <li><b>3-Dart- und First-9-Average</b> über alle Spiele</li>
-            <li><b>Checkout-Quote</b> und höchstes Finish</li>
-            <li><b>Heatmap</b> – von „kalt“ bis „heiß“</li>
-            <li><b>Letzte Partien</b> mit Ergebnis und Average</li>
-          </ul>
-        </div>
+      <figure class="glasbild"><img src="bilder/app-home.jpg" alt="DARTRIO Startseite mit Schnellstart, Statistik und Heatmap" loading="lazy" width="2000" height="1250"></figure>
+    </div>
+  </section>
+  <section class="bereich rechts" id="spielmodi" style="--f: oklch(0.68 0.14 220)">
+    <div class="wrap bereich-raster">
+      <div class="bereich-text">
+        <small class="marker">Offline spielen</small>
+        <h2>X01, Eigener Score, Cricket.</h2>
+        <p>Wähle dein Spiel, stell die Regeln ein und leg los – allein, gegen Freunde am selben Board oder gegen einen Bot in deiner Stärke.</p>
+        <ul class="haken"><li><b>X01</b> – 301, 501 oder eigener Startscore, Straight/Double/Master In und Out</li><li><b>Legs und Sätze</b>, First to oder Best of</li><li><b>Bis zu 6 Spieler</b> und Bots mit einstellbarem Average</li><li><b>Bull-Off</b> – wer näher am Bull ist, beginnt</li></ul>
       </div>
-      <div class="zwei">
-        <figure class="bild">
-          <img src="bilder/spiel-hell.jpg" alt="DARTRIO im hellen Design während eines Spiels" loading="lazy" width="1600" height="1000">
-          <figcaption><b>Im Spiel.</b> Restpunkte, letzte Aufnahme und Average – auch im hellen Design.</figcaption>
-        </figure>
-        <figure class="bild">
-          <img src="bilder/bulloff-dunkel.jpg" alt="Bull-Off: zwei Darts nahe am Bull, Abstand zur Mitte in Millimetern" loading="lazy" width="1600" height="1000">
-          <figcaption><b>Bull-Off.</b> Wer näher am Bull ist, beginnt – auf den Millimeter gemessen.</figcaption>
-        </figure>
+      <figure class="glasbild"><img src="bilder/app-offline.jpg" alt="Spielauswahl mit X01, Eigener Score, Cricket und Training" loading="lazy" width="2000" height="1250"></figure>
+    </div>
+  </section>
+  <section class="bereich" id="im-spiel" style="--f: oklch(0.68 0.14 152)">
+    <div class="wrap bereich-raster">
+      <div class="bereich-text">
+        <small class="marker">Im Spiel</small>
+        <h2>Du wirfst. DARTRIO zählt.</h2>
+        <p>Fünf Kameras erkennen jeden Dart und tragen ihn sofort ein. Große Zahlen, die man vom Oche aus lesen kann, Checkout-Vorschläge und ein Caller, der die Punkte ansagt.</p>
+        <ul class="haken"><li><b>Autoscoring</b> mit 3, 4 oder 5 Kameras</li><li><b>Checkout-Guide</b> und Chalkboard</li><li><b>Lieber ehrlich als falsch</b> – unsichere Darts zeigt DARTRIO mit „?“</li><li><b>Korrigieren</b> mit einem Tipp auf die Scheibe</li></ul>
       </div>
+      <figure class="glasbild"><img src="bilder/app-spiel.jpg" alt="Laufendes 501-Spiel mit Scheibe, Restpunkten und Aufnahmen" loading="lazy" width="2000" height="1250"></figure>
+    </div>
+  </section>
+  <section class="bereich rechts" id="training" style="--f: oklch(0.72 0.145 72)">
+    <div class="wrap bereich-raster">
+      <div class="bereich-text">
+        <small class="marker">Training</small>
+        <h2>Gezielt besser werden.</h2>
+        <p>Trainingsmodi für jede Schwäche: Around the Clock, Shanghai, Doubles, 121, Bob’s 27 und Checkout-Training – mit Wertung und Verlauf.</p>
+        <ul class="haken"><li><b>Around the Clock</b> und <b>Shanghai</b></li><li><b>Doubles</b> und <b>Bob’s 27</b> für sichere Doppel</li><li><b>121</b> und <b>Checkout-Training</b> für Finishes</li><li>Wertung nach jeder Runde</li></ul>
+      </div>
+      <figure class="glasbild"><img src="bilder/app-training.jpg" alt="Trainingsauswahl: Around the Clock, Shanghai, Doubles, 121, Bob’s 27, Checkout" loading="lazy" width="2000" height="1250"></figure>
+    </div>
+  </section>
+  <section class="bereich" id="turniermodus" style="--f: oklch(0.78 0.13 85)">
+    <div class="wrap bereich-raster">
+      <div class="bereich-text">
+        <small class="marker">Online &amp; Turniermodus</small>
+        <h2>Die DARTRIO Meisterschaft.</h2>
+        <p>Spiel online gegen andere DARTRIO-Spieler – jeder an seinem eigenen Board. Im Turniermodus trägst du dich ein, siehst den Turnierbaum und spielst im K.-o.-System um den Titel.</p>
+        <ul class="haken"><li><b>Online-Turniere</b> mit 16 Plätzen, 501 Double Out</li><li><b>Turnierbaum</b> mit Achtel-, Viertel-, Halbfinale und Finale</li><li><b>Private Lobby</b> – Code an Freunde schicken und zusammen spielen</li><li><b>Freunde</b> herausfordern</li></ul>
+      </div>
+      <figure class="glasbild"><img src="bilder/app-turnier.jpg" alt="Turnierseite der DARTRIO Meisterschaft mit Anmeldung und Ablauf" loading="lazy" width="2000" height="1250"></figure>
+    </div>
+  </section>
+  <section class="bereich rechts" id="karriere" style="--f: oklch(0.68 0.14 302)">
+    <div class="wrap bereich-raster">
+      <div class="bereich-text">
+        <small class="marker">Karriere</small>
+        <h2>Vom Qualifier zum Weltmeister.</h2>
+        <p>Im Karrieremodus startest du in der Tour-Qualifikation und kämpfst dich über Pro-Tour, Europa-Tour und Major-Turniere bis zur Weltmeisterschaft – mit Weltrangliste und Preisgeld.</p>
+        <ul class="haken"><li><b>Karriereweg</b> in sechs Stufen</li><li><b>Weltrangliste</b> und <b>Preisgeld</b></li><li>Gegner mit eigener Stärke</li><li>Eigene Karriere-Statistik</li></ul>
+      </div>
+      <figure class="glasbild"><img src="bilder/app-karriere.jpg" alt="Karrieremodus mit Karriereweg, Tour-Qualifikation und Weltrangliste" loading="lazy" width="2000" height="1250"></figure>
+    </div>
+  </section>
+  <section class="bereich" id="statistik" style="--f: oklch(0.68 0.14 248)">
+    <div class="wrap bereich-raster">
+      <div class="bereich-text">
+        <small class="marker">Statistik</small>
+        <h2>Jede Zahl, die zählt.</h2>
+        <p>Deine letzten 50 Matches auf einen Blick: Averages, Checkout-Quote, höchstes Finish, 180er und Cricket-MPR – mit Verlauf und jedem Spiel im Detail.</p>
+        <ul class="haken"><li><b>3-Dart-Average</b> und <b>First 9</b></li><li><b>Checkout-Quote</b>, höchstes Finish, 180er</li><li><b>Cricket-MPR</b></li><li>Jedes Match im Detail – Leg für Leg</li></ul>
+      </div>
+      <figure class="glasbild"><img src="bilder/app-statistik.jpg" alt="Statistikseite mit Averages, Checkout-Quote und Verlauf" loading="lazy" width="2000" height="1250"></figure>
+    </div>
+  </section>
+  <section class="bereich rechts" id="caller" style="--f: oklch(0.68 0.14 30)">
+    <div class="wrap bereich-raster">
+      <div class="bereich-text">
+        <small class="marker">Caller &amp; Einstellungen</small>
+        <h2>Wie bei der WM.</h2>
+        <p>Ein echter Caller sagt Game on, jede Aufnahme, „You require“ im Finish-Bereich und Game shot an – auf Deutsch oder Englisch. Dazu Soundeffekte, Bot-Tempo, Animationen und mehr.</p>
+        <ul class="haken"><li><b>Echter Caller</b> – echte Aufnahmen, keine Computerstimme</li><li><b>Deutsch</b> und <b>Englisch</b></li><li><b>Soundeffekte</b> einzeln an- und abschaltbar</li><li>Kamera- und Board-Einstellungen</li></ul>
+      </div>
+      <figure class="glasbild"><img src="bilder/app-einstellungen.jpg" alt="Einstellungen mit Caller, Soundeffekten und Kamera" loading="lazy" width="2000" height="1250"></figure>
     </div>
   </section>
 
@@ -249,20 +163,20 @@
         <img src="bilder/kameraset-3.jpg" alt="DARTRIO-Kameraring seitlich von rechts" loading="lazy" width="825" height="1100">
       </div>
       <div class="set-info">
-        <div>
+        <div class="glas">
           <h3>Im Komplettset enthalten</h3>
           <ul class="haken">
             <li><b>5 Kameras</b> – im Kreis um das Board, jede aus ihrem eigenen Winkel</li>
-            <li><b>Montagering mit LED-Licht</b> – gleichmäßige Ausleuchtung für sichere Erkennung</li>
+            <li><b>Montagering mit LED-Licht</b> – gleichmäßige Ausleuchtung</li>
             <li><b>DARTRIO-Software</b> für Mac und Windows, inklusive Updates</li>
             <li><b>Kabel und Montagematerial</b></li>
           </ul>
         </div>
-        <div>
+        <div class="glas">
           <h3>Schon Kameras?</h3>
           <p class="mut">Du hast bereits drei bis fünf USB-Kameras am Board? Dann reicht die Software allein. DARTRIO kalibriert
-            sich selbst, ordnet die Kameras automatisch zu und wählt die sichere Kamera-Einstellung von allein.</p>
-          <a class="knopf" href="#preise" style="margin-top: 8px">Preise ansehen</a>
+            sich selbst, ordnet die Kameras automatisch zu und wählt die passende Einstellung von allein.</p>
+          <a class="knopf" href="#preise">Preise ansehen</a>
         </div>
       </div>
     </div>
@@ -275,14 +189,14 @@
         <h2>In drei Schritten startklar.</h2>
       </div>
       <div class="schritte">
-        <div class="schritt"><h3>Anbringen &amp; installieren</h3><p>Kameraring ums Board, Kameras an den Rechner, DARTRIO installieren.</p></div>
-        <div class="schritt"><h3>Kalibrieren</h3><p>Board leer lassen und DARTRIO starten. Scheibe und Kameras findet die App selbst.</p></div>
-        <div class="schritt"><h3>Spielen</h3><p>Spiel wählen und werfen. Darts ziehen – die Aufnahme wird automatisch gebucht.</p></div>
+        <div class="schritt glas"><h3>Anbringen &amp; installieren</h3><p>Kameraring ums Board, Kameras an den Rechner, DARTRIO installieren.</p></div>
+        <div class="schritt glas"><h3>Kalibrieren</h3><p>Board leer lassen und DARTRIO starten. Scheibe und Kameras findet die App selbst.</p></div>
+        <div class="schritt glas"><h3>Spielen</h3><p>Spiel wählen und werfen. Darts ziehen – die Aufnahme wird automatisch gebucht.</p></div>
       </div>
     </div>
   </section>
 
-  <section id="preise" style="padding-top: 0">
+  <section id="preise">
     <div class="wrap">
       <div class="titel">
         <small>Preise</small>
@@ -290,19 +204,19 @@
         <p>Updates sind immer inklusive.</p>
       </div>
       <div class="preise">
-        <div class="paket">
+        <div class="paket glas">
           <h3>DARTRIO Software</h3>
           <div class="preis">24,99 €<small>einmalig</small></div>
           <p class="klein">inkl. MwSt.</p>
           <ul class="haken">
             <li>Vollversion für <b>Mac und Windows</b></li>
-            <li>Autoscoring, Heatmap, Statistik, Bot-Gegner</li>
+            <li>Autoscoring, Training, Karriere, Online, Statistik</li>
             <li>Alle Updates inklusive</li>
-            <li>Für eigene Kameras (5 USB-Kameras nötig)</li>
+            <li>Für eigene Kameras (3–5 USB-Kameras)</li>
           </ul>
           <button class="knopf" data-kaufen="DARTRIO Software (24,99 €)">In den Warenkorb</button>
         </div>
-        <div class="paket top">
+        <div class="paket glas top">
           <span class="band">Empfohlen</span>
           <h3>DARTRIO Komplettset</h3>
           <div class="preis">299 €<small>einmalig</small></div>
@@ -327,7 +241,7 @@
         <p id="dl-unter">Für Mac und Windows.</p>
       </div>
       <div class="dl-raster">
-        <div class="dl" id="dl-mac">
+        <div class="dl glas" id="dl-mac">
           <div class="dl-kopf">
             <h3><svg viewBox="0 0 24 24" fill="currentColor"><path d="M16.4 12.6c0-2.4 2-3.6 2.1-3.7-1.1-1.7-2.9-1.9-3.5-1.9-1.5-.2-2.9.9-3.7.9-.8 0-1.9-.9-3.2-.8-1.6 0-3.2 1-4 2.5-1.7 3-.4 7.4 1.2 9.8.8 1.2 1.8 2.5 3 2.4 1.2 0 1.7-.8 3.1-.8 1.5 0 1.9.8 3.2.8 1.3 0 2.1-1.2 2.9-2.4.9-1.4 1.3-2.7 1.3-2.8 0 0-2.4-1-2.4-4zM14.1 5.5c.7-.8 1.1-1.9 1-3-1 0-2.1.7-2.8 1.5-.6.7-1.2 1.8-1 2.9 1 .1 2.1-.6 2.8-1.4z"/></svg>Mac</h3>
             <span class="marke-klein" hidden>Für dich</span>
@@ -340,7 +254,7 @@
           </ol>
           <a class="knopf haupt" data-link href="https://github.com/dartrio2026/dartrio-updates/releases/latest">Für Mac laden</a>
         </div>
-        <div class="dl" id="dl-win">
+        <div class="dl glas" id="dl-win">
           <div class="dl-kopf">
             <h3><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 5.5 10 4.5v7H3zM11 4.3 21 3v8.5H11zM3 12.5h7v7l-7-1zM11 12.5h10V21l-10-1.4z"/></svg>Windows</h3>
             <span class="marke-klein" hidden>Für dich</span>
@@ -354,26 +268,12 @@
           <a class="knopf haupt" data-link href="https://github.com/dartrio2026/dartrio-updates/releases/latest">Für Windows laden</a>
         </div>
       </div>
+      <div class="badges klein-badges">
+        <a class="badge bald" href="#download"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M16.4 12.6c0-2.4 2-3.6 2.1-3.7-1.1-1.7-2.9-1.9-3.5-1.9-1.5-.2-2.9.9-3.7.9-.8 0-1.9-.9-3.2-.8-1.6 0-3.2 1-4 2.5-1.7 3-.4 7.4 1.2 9.8.8 1.2 1.8 2.5 3 2.4 1.2 0 1.7-.8 3.1-.8 1.5 0 1.9.8 3.2.8 1.3 0 2.1-1.2 2.9-2.4.9-1.4 1.3-2.7 1.3-2.8 0 0-2.4-1-2.4-4zM14.1 5.5c.7-.8 1.1-1.9 1-3-1 0-2.1.7-2.8 1.5-.6.7-1.2 1.8-1 2.9 1 .1 2.1-.6 2.8-1.4z"/></svg><span><small>Demnächst im</small><b>App Store</b></span></a>
+        <a class="badge bald" href="#download"><svg viewBox="0 0 24 24"><path d="M3.6 2.3 13.3 12l-9.7 9.7c-.4-.2-.6-.6-.6-1.1V3.4c0-.5.2-.9.6-1.1z" fill="#2fa8f5"/><path d="m16.6 8.7-3.3 3.3-9.7-9.7c.3-.2.8-.2 1.2 0z" fill="#34c76f"/><path d="M16.6 15.3 4.8 21.7c-.4.2-.9.2-1.2 0l9.7-9.7z" fill="#f0473c"/><path d="m20.4 10.8-3.8-2.1-3.3 3.3 3.3 3.3 3.8-2.1c.9-.5.9-1.9 0-2.4z" fill="#fbbc04"/></svg><span><small>Demnächst bei</small><b>Google Play</b></span></a>
+      </div>
       <div class="info">
         <span>Mac mit Apple-Chip (M1 oder neuer, macOS 12.3+) · Windows 10/11 (64 bit)</span>
-      </div>
-    </div>
-  </section>
-
-  <section id="fragen">
-    <div class="wrap">
-      <div class="titel">
-        <small>Fragen</small>
-        <h2>Gut zu wissen</h2>
-      </div>
-      <div class="fragen">
-        <details><summary>Brauche ich Internet?</summary><p>Nein. DARTRIO läuft komplett auf deinem Rechner. Internet wird nur genutzt, um nach Updates zu schauen.</p></details>
-        <details><summary>Welches Board brauche ich?</summary><p>Ein normales Steeldart-Board nach Norm. DARTRIO kalibriert sich bei jedem Start selbst.</p></details>
-        <details><summary>Kann ich meine eigenen Kameras nutzen?</summary><p>Ja – mit der Software allein. Du brauchst drei bis fünf USB-Kameras rund um das Board und gleichmäßiges Licht. Mit fünf Kameras ist die Erkennung am sichersten.</p></details>
-        <details><summary>Muss ich Auflösung oder Bildrate einstellen?</summary><p>Nein. DARTRIO arbeitet immer mit 1280 × 720 – darauf ist die Erkennung abgestimmt – und misst beim Start, wie viele Bilder pro Sekunde alle Kameras gleichzeitig sicher schaffen. Die passende Einstellung merkt sich die App. Tipp: Verteile die Kameras auf mehrere USB-Anschlüsse statt alle an einen Hub.</p></details>
-        <details><summary>Welche Spiele gibt es?</summary><p>X01 (301, 501 oder ein eigener Startscore) mit Double/Master Out, Legs und Sets, außerdem Cricket. Trainingsmodi wie Around the Clock und Shanghai kommen nach und nach dazu.</p></details>
-        <details><summary>Was passiert, wenn DARTRIO sich nicht sicher ist?</summary><p>Dann zeigt DARTRIO ein „?“ statt falscher Punkte. Du tippst das richtige Feld an – fertig.</p></details>
-        <details><summary>Kostet DARTRIO ein Abo?</summary><p>Nein. Du zahlst einmal, alle Updates sind inklusive.</p></details>
       </div>
     </div>
   </section>
@@ -384,12 +284,13 @@
     <div class="fuss">
       <div>
         <a class="marke" href="index.html"><img src="bilder/logo.png" alt=""><span>DARTRIO</span></a>
-        <p>Das neue Dart-Zählprogramm mit Kamera-Autoscoring für Mac und Windows.</p>
+        <p>Das Dart-Zählprogramm mit Kamera-Autoscoring für Mac und Windows.</p>
       </div>
       <div>
         <h4>Produkt</h4>
         <ul>
-          <li><a href="index.html#funktionen">Funktionen</a></li>
+          <li><a href="index.html#bereiche">Bereiche</a></li>
+          <li><a href="index.html#turniermodus">Turniermodus</a></li>
           <li><a href="index.html#kameraset">Kameraset</a></li>
           <li><a href="index.html#preise">Preise</a></li>
           <li><a href="index.html#download">Download</a></li>
@@ -409,12 +310,11 @@
         <h4>Kontakt</h4>
         <ul>
           <li><a href="impressum.html">Kontakt &amp; Anbieter</a></li>
-          <li><a href="index.html#fragen">Häufige Fragen</a></li>
         </ul>
       </div>
     </div>
     <div class="fuss-unten">
-      <span>© 2026 DARTRIO · Alle Preise inkl. MwSt.</span>
+      <span>© 2027 DARTRIO · Alle Preise inkl. MwSt.</span>
       <span>Vorschau – Shop noch nicht aktiv</span>
     </div>
   </div>
